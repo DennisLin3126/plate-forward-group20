@@ -36,10 +36,14 @@ h1, h2, h3, h4, p { margin: 0; }
 .skip-link:focus { transform: translateY(0); }
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .header-row, .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.header-row { min-height: 74px; }
+.header-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; min-height: 74px; }
+.language-toggle { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; }
+.language-toggle button { min-height: 40px; padding-inline: .57rem; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font-size: .77rem; font-weight: 700; }
+.language-toggle button[aria-pressed="true"] { background: var(--green); color: white; }
+.language-toggle button:hover:not([aria-pressed="true"]) { background: var(--soft); }
 .brand { display: inline-flex; gap: .58rem; align-items: center; font: 400 1.48rem/1 var(--serif); text-decoration: none; white-space: nowrap; }
 .brand-mark { display: inline-block; width: 18px; height: 18px; border: 1px solid var(--green); border-radius: 13px 0 13px 0; background: var(--lime); transform: rotate(-10deg); }
-nav { display: flex; gap: clamp(.8rem, 3vw, 2.3rem); }
+nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 clamp(.7rem, 2.55vw, 2.3rem); }
 nav a { display: flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 600; text-decoration: none; }
 nav a:hover, nav a:focus-visible { text-decoration: underline; }
 .hero { background: var(--green); color: var(--surface); }
@@ -84,7 +88,12 @@ input::placeholder { color: #646f64; }
 .status:not(:empty) { color: #294b32; }
 .monthly { background: var(--soft); scroll-margin-top: 1rem; }
 .monthly-heading { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
-.period-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .7rem; max-width: 26rem; margin-top: .65rem; }
+.period-controls { display: grid; grid-template-columns: minmax(7.15rem, 2fr) minmax(10rem, 3fr); gap: .7rem; max-width: 27rem; margin-top: .65rem; }
+#month-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+#month-picker legend { padding: 0; font-size: .8rem; font-weight: 600; }
+.month-fields { display: grid; grid-template-columns: minmax(0, 1fr) 4.6rem; gap: .35rem; }
+#month-year { appearance: textfield; }
+#month-year::-webkit-inner-spin-button { appearance: none; }
 .demo-note { font-weight: 600; }
 .summary { display: grid; grid-template-columns: 1.35fr 1fr; margin: 1.12rem 0 .95rem; padding-block: .8rem; border-block: 1px solid #bac6a6; }
 .summary > div + div { padding-left: .9rem; border-left: 1px solid #bac6a6; }
@@ -160,8 +169,6 @@ dialog textarea { resize: vertical; }
   .footer-row { align-items: start; flex-direction: column; gap: .6rem; }
 }
 @media (max-width: 410px) {
-  .header-row { flex-direction: column; align-items: start; gap: .17rem; padding-top: .72rem; }
-  nav { gap: 1.15rem; }
   .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-grid .compact-wide { grid-column: 1 / -1; }
   .feedback .form-grid { grid-template-columns: 1fr; }
@@ -212,8 +219,13 @@ dialog textarea { resize: vertical; }
 #tips .resource details:last-of-type { margin-bottom: .45rem; }
 #resources .resource-links a { display: inline-block; padding-block: .22rem; }
 
-@media (max-width: 650px) {
-  nav { flex-wrap: wrap; column-gap: clamp(.65rem, 2.8vw, 1.15rem); row-gap: 0; }
+@media (max-width: 720px) {
+  .header-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0 .75rem; padding-top: .4rem; }
+  .header-row nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; column-gap: clamp(.65rem, 2.8vw, 1.15rem); }
+  .language-toggle { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 410px), (min-width: 651px) and (max-width: 715px) {
+  .period-controls { grid-template-columns: minmax(0, 1fr); max-width: 17rem; }
 }
 @media (max-width: 430px) {
   .waste-tips > div { grid-template-columns: 1fr; gap: .1rem; }
@@ -235,6 +247,10 @@ dialog textarea { resize: vertical; }
         <a href="#tips">Tips</a>
         <a href="#resources">Resources</a>
       </nav>
+      <div class="language-toggle" id="language-toggle" role="group" aria-label="Language / 语言" hidden>
+        <button type="button" lang="en" data-language="en" aria-pressed="true">English</button>
+        <button type="button" lang="zh-CN" data-language="zh-CN" aria-pressed="false">中文</button>
+      </div>
     </div>
   </header>
   <main id="main">
@@ -285,7 +301,13 @@ dialog textarea { resize: vertical; }
             <label>Summary period<select id="summary-period">
               <option value="month">Month</option><option value="week">Week</option>
             </select></label>
-            <label id="month-picker">View month<input id="month" type="month" aria-label="View month"></label>
+            <fieldset id="month-picker">
+              <legend>View month</legend>
+              <div class="month-fields">
+                <select id="month" aria-label="Calendar month"></select>
+                <input id="month-year" type="number" inputmode="numeric" min="1" max="9999" step="1" aria-label="Year">
+              </div>
+            </fieldset>
             <label id="week-picker" hidden>Week containing<input id="week-date" type="date" aria-label="Week containing"></label>
           </div>
           <p class="demo-note" id="demo-note" hidden>Example entries for a classroom demo.</p>
@@ -463,12 +485,251 @@ dialog textarea { resize: vertical; }
   <script>
 "use strict";
 
+const translations = {
+  "Skip to content": "跳到主要内容",
+  "Main navigation": "主导航",
+  "Tracker": "记录工具",
+  "Why it matters": "为什么要减少浪费",
+  "Recipes": "食谱",
+  "Tips": "实用建议",
+  "Resources": "资源",
+  "SOIL SCI 101 · GROUP 20": "土壤科学 101 · 第 20 组",
+  "SOIL SCI 101 · Group 20": "土壤科学 101 · 第 20 组",
+  "Waste less.": "少一点浪费。",
+  "Start in your kitchen.": "从自家厨房做起。",
+  "What did you throw away this week, and why? Keep a monthly log to spot the habits you can change.": "这周你丢掉了哪些食物？为什么？按月记录，就能找出哪些习惯可以改变。",
+  "Start tracking": "开始记录",
+  "Try an example month": "试用示例月份",
+  "Carrots, peppers, and other vegetables laid out on a kitchen cutting board": "厨房砧板上摆着胡萝卜、甜椒和其他蔬菜",
+  "THE FOOD WASTE TRACKER": "食物浪费记录工具",
+  "What went to waste?": "哪些食物被浪费了？",
+  "Record the amount and the reason each time. Review a week or a month and pick one habit to try.": "每次记录丢掉的食物、用量和原因。回顾一周或一个月的记录，选一个新习惯来试试。",
+  "Food item": "食物名称",
+  "e.g. Strawberries": "例如：草莓",
+  "Amount": "用量",
+  "e.g. 150": "例如：150",
+  "Unit": "单位",
+  "Grams (g)": "克（g）",
+  "Ounces (oz)": "盎司（oz）",
+  "Pounds (lb)": "磅（lb）",
+  "Date": "日期",
+  "Why was it wasted?": "为什么丢掉了？",
+  "Choose a reason": "请选择原因",
+  "Forgot about it": "忘了吃",
+  "Bought too much": "买多了",
+  "Cooked too much": "做多了",
+  "Spoiled before use": "还没吃就变质了",
+  "Confused by a date label": "没看懂日期标签",
+  "Other": "其他",
+  "What happened?": "补充说明",
+  "Optional": "选填",
+  "e.g. Behind the milk": "例如：被牛奶挡住了",
+  "Cancel edit": "取消编辑",
+  "Summary period": "汇总周期",
+  "Month": "按月",
+  "Week": "按周",
+  "Calendar month": "月份",
+  "View month": "查看月份",
+  "Year": "年份",
+  "Week containing": "选择周内的一天",
+  "Example entries for a classroom demo.": "课堂演示用的示例记录。",
+  "Period totals": "本期合计",
+  "Total logged": "记录总量",
+  "Entries": "记录",
+  "Reasons for waste": "浪费原因",
+  "See all tips": "查看所有建议",
+  "No entries for this period yet.": "这段时间还没有记录。",
+  "WHY IT MATTERS": "为什么要减少浪费",
+  "Food carries a footprint.": "食物背后有资源成本。",
+  "Food takes land, water, and energy to grow, move, and store. Those resources go to waste when the food goes uneaten.": "生产、运输和储存食物都需要土地、水和能源。食物没被吃掉，这些资源也随之浪费。",
+  "A carton of strawberries": "一盒草莓",
+  "You buy strawberries for smoothies and yogurt. A busy week brings takeout and frozen dinners, and the berries get pushed to the back of the fridge. By the time you spot them again, they have gone moldy. Small choices like these add up across millions of kitchens.": "你买了一盒草莓，想做奶昔或拌酸奶。忙了一周，吃的都是外卖和速冻餐，草莓被推到了冰箱深处。等你再看到时，草莓已经发霉了。这样的事在千家万户发生，累积起来影响很大。",
+  "Food loss and food waste": "食物损失与食物浪费",
+  "Food loss happens before retail": "食物损失发生在零售之前",
+  "Food can be lost between harvest and the store. Breakdowns in storage, refrigeration, and transportation can increase those losses.": "从收获到上架，食物可能在储存、冷藏或运输环节受损。这些环节一旦出问题，损失就会增加。",
+  "Food waste happens at retail and during consumption": "食物浪费发生在零售和消费环节",
+  "Food meant for people to eat may be discarded at stores, restaurants, or in our kitchens. Plate Forward focuses on what households can change in how they shop, store, and cook.": "原本供人食用的食物，可能在商店、餐馆或自家厨房里被丢掉。Plate Forward 关注家庭能怎样改善采购、储存和烹饪习惯。",
+  "World Food Program USA on food loss and waste": "美国世界粮食计划署关于食物损失与浪费的介绍",
+  "U.S. food waste in numbers": "美国食物浪费数据",
+  "Up to 40%": "高达 40%",
+  "of U.S. food went uneaten, according to a 2012 estimate.": "据 2012 年估算，美国未被吃掉的食物占比可达这一水平。",
+  "NRDC report, 2012": "NRDC 2012 年报告",
+  "3 billion lb": "30 亿磅",
+  "of food U.S. consumers discard per year because of date-label confusion, ReFED estimates.": "据 ReFED 估算，美国消费者每年因误解日期标签而丢弃的食物数量。",
+  "ReFED date-label survey, 2025": "ReFED 2025 年日期标签调查",
+  "Nearly 85%": "近 85%",
+  "of U.S. surplus food became waste in 2024. Less than 3% was donated.": "2024 年美国成为废弃物的剩余食物比例。捐赠比例低于 3%。",
+  "ReFED fact sheet, 2024 data": "ReFED 数据简报（2024 年数据）",
+  "18.3 million": "1,830 万",
+  "U.S. households experienced food insecurity at some point in 2024.": "2024 年曾面临食物保障不足的美国家庭数量。",
+  "USDA food security report": "美国农业部食物保障报告",
+  "What food waste affects": "食物浪费带来的影响",
+  "Food waste and landfill methane": "食物浪费与填埋场甲烷",
+  "The EPA estimates that food waste accounted for 58% of the methane released into the air from U.S. municipal solid waste landfills in 2020.": "美国环境保护署估算，2020 年美国城市固体废物填埋场排入大气的甲烷中，58% 来自食物垃圾。",
+  "EPA landfill methane study": "美国环境保护署填埋场甲烷研究",
+  "Environmental impact": "环境影响",
+  "Wasted food also wastes the water, energy, land, and fertilizer used to produce it. A 2012 NRDC report attributed about half of U.S. land and 80% of U.S. freshwater consumption to the food system as a whole. Preventing waste can reduce the resources needed to replace uneaten food and keep more food out of landfills.": "浪费食物也会浪费生产它所用的水、能源、土地和肥料。NRDC 2012 年报告指出，美国整个食物系统使用了约一半的土地，占淡水消耗量的 80%。预防浪费既能减少补充食物所需的资源，也能减少送进填埋场的食物。",
+  "NRDC report": "NRDC 报告",
+  "EPA environmental impact report": "美国环境保护署环境影响报告",
+  "Food access and nutrition": "食物获取与营养",
+  "Food insecurity means a household has difficulty getting enough food because it lacks money or other resources. Discarded food also means losing calories and nutrient-rich foods such as fruits and vegetables. Using what you already bought can stretch your grocery budget. Food banks and food recovery programs connect safe, edible surplus with people who need it.": "食物保障不足是指家庭因为缺少金钱或其他资源，难以获得足够的食物。丢掉食物也意味着丢掉它提供的热量，以及水果、蔬菜等富含营养的食材。用好已经买来的食物能节省伙食费。食物银行和食物回收项目能把安全可食用的剩余食物送到有需要的人手中。",
+  "Study on food waste and diet quality": "食物浪费与膳食质量研究",
+  "Local donation resources": "本地捐赠资源",
+  "Business and policy": "企业与政策",
+  "In 2015, USDA and EPA announced a goal to halve U.S. food loss and waste by 2030. Businesses in the 2030 Champions program commit to halving food loss and waste in their own U.S. operations. States also use policies such as donation tax incentives or limits on disposing of commercial food waste.": "2015 年，美国农业部与环境保护署提出，到 2030 年将全国的食物损失和浪费减半。参与 2030 Champions 计划的企业承诺将其在美国业务中的食物损失和浪费减半。各州也采用税收优惠鼓励捐赠，或限制商业食物垃圾的处置。",
+  "EPA and USDA Champions program": "美国环境保护署与农业部的 Champions 计划",
+  "State food waste policies": "各州食物浪费政策",
+  "Find a food-saving habit to try": "找一个减少浪费的习惯试试",
+  "Vegetables → a quick soup": "蔬菜 → 快手蔬菜汤",
+  "Add chopped vegetables and beans to broth. Add sturdy vegetables first and greens near the end.": "将切好的蔬菜和豆类放进高汤。先煮较硬的蔬菜，快出锅时再放叶菜。",
+  "Cooked rice → fried rice": "熟米饭 → 炒饭",
+  "Use safely stored rice with chopped vegetables and an egg or tofu. Follow the USDA’s storage and reheating guidance.": "用妥善储存的米饭，加上切碎的蔬菜、鸡蛋或豆腐来炒。储存和加热时请参考美国农业部的指南。",
+  "Explore EPA leftover cooking ideas": "查看美国环境保护署的剩菜利用建议",
+  "SuperCook recipe finder": "SuperCook 食谱搜索",
+  "TIPS": "实用建议",
+  "What can you do next?": "下一步可以做什么？",
+  "Choose a change that matches the reason you logged most often.": "根据你最常记录的浪费原因，挑一项改变试试。",
+  "Put food you plan to use soon in one visible spot.": "把打算尽快吃掉的食物集中放在一个显眼的位置。",
+  "Check the fridge and pantry before making your shopping list.": "先看看冰箱和储物柜里有什么，再列购物清单。",
+  "Cook a smaller batch or freeze extra portions promptly.": "少做一点，或者及时把多余的份量冷冻起来。",
+  "Check FoodKeeper for storage guidance and plan when to use perishables.": "用 FoodKeeper 查询储存方法，并安排好什么时候吃掉易腐食品。",
+  "Read the date-label guide and check storage guidance for the food.": "阅读日期标签指南，并查询这种食物的储存方法。",
+  "Read your notes and choose one small change to try next week.": "回顾你的备注，挑一个小改变在下周试试。",
+  "Store smarter": "妥善储存",
+  "Read the date label": "读懂日期标签",
+  "Best if used by": "Best if used by（最佳食用日期）",
+  "This usually refers to flavor or quality. Follow the package’s storage instructions and check FoodKeeper for guidance on the specific food.": "通常指风味或品质。请按包装说明储存，并用 FoodKeeper 查询具体食物的建议。",
+  "Sell by": "Sell by（销售截止日期）",
+  "This tells stores how long to display a product. Check storage guidance for how long to keep it at home.": "这是给商店的陈列期限。买回家后能存多久，请查该食物的储存指南。",
+  "Use by": "Use by（使用期限）",
+  "Follow the package instructions. Do not use infant formula after its use-by date.": "请遵循包装说明。婴儿配方奶粉超过标注的使用期限后请勿使用。",
+  "Read the date-label guide": "阅读日期标签指南",
+  "Look up a food in FoodKeeper": "在 FoodKeeper 查询某种食物",
+  "More Resources": "更多资源",
+  "Share locally": "社区捐赠",
+  "Donate eligible food": "捐赠符合要求的食物",
+  "For Open Seat drop-off bins, choose unopened, undamaged shelf-stable food. Check the guide for rules on produce and other perishables.": "向 Open Seat 捐赠箱投放时，请选择未开封、包装完好且能常温保存的食物。新鲜果蔬及其他易腐食品的要求请查阅捐赠指南。",
+  "UW–Madison Open Seat donation guide": "威斯康星大学麦迪逊分校 Open Seat 捐赠指南",
+  "City of Madison donation options": "麦迪逊市食物捐赠渠道",
+  "More ways to prevent waste at home": "在家预防食物浪费的更多方法",
+  "Composting and food storage": "堆肥与食物储存",
+  "City of Madison food scraps drop-off": "麦迪逊市厨余投放点",
+  "StopWaste household guides": "StopWaste 家庭指南",
+  "StopWaste date-label guide": "StopWaste 日期标签指南",
+  "Give quick feedback": "填写简短反馈",
+  "Tell us how the tracker worked for you. Your anonymous response is saved on this device for the class project.": "欢迎分享你的使用体验。匿名反馈将保存在这台设备上，供课程项目使用。",
+  "One habit to try": "想尝试的习惯",
+  "Choose a habit": "请选择一个习惯",
+  "Plan meals around food I have": "用手头已有的食材规划餐食",
+  "Keep an eat-first shelf": "在冰箱里留一个优先食用区",
+  "Freeze extra portions": "冷冻多出来的份量",
+  "Check storage guidance": "查询储存建议",
+  "Still deciding": "还没想好",
+  "How helpful was the tracker?": "记录工具对你有多大帮助？",
+  "Choose a rating": "请选择评分",
+  "1 · Not helpful": "1 · 没有帮助",
+  "2 · A little helpful": "2 · 稍有帮助",
+  "3 · Somewhat helpful": "3 · 有一些帮助",
+  "4 · Helpful": "4 · 有帮助",
+  "5 · Very helpful": "5 · 非常有帮助",
+  "How easy was the tracker to use?": "记录工具用起来容易吗？",
+  "1 - Very difficult": "1 · 非常难",
+  "2 - Somewhat difficult": "2 · 有点难",
+  "3 - Neither easy nor difficult": "3 · 难易适中",
+  "4 - Somewhat easy": "4 · 比较容易",
+  "5 - Very easy": "5 · 非常容易",
+  "What did you learn?": "你学到了什么？",
+  "Choose one": "请选择一项",
+  "Why I usually waste food": "自己通常为什么浪费食物",
+  "How to plan meals or shopping": "怎样规划餐食或采购",
+  "How to store or freeze food": "怎样储存或冷冻食物",
+  "What date labels mean": "日期标签是什么意思",
+  "Where to donate or compost": "哪里可以捐赠食物或投放厨余",
+  "Nothing new yet": "暂时没有新收获",
+  "Did you try a change after using the tracker?": "使用记录工具后，你尝试改变习惯了吗？",
+  "Yes": "尝试了",
+  "Not yet": "暂时还没有",
+  "No": "没有",
+  "Save feedback": "保存反馈",
+  "Download feedback CSV": "下载反馈 CSV",
+  "Photo": "摄影",
+  "National Cancer Institute, public domain": "美国国家癌症研究所（公有领域）",
+  "Share the totals and most common reason with a friend, roommate, or class. Individual foods and notes stay in your log.": "与朋友、室友或同学分享合计用量和最常见的浪费原因。具体食物及备注仍只显示在你的记录里。",
+  "Summary": "汇总",
+  "Copy summary": "复制汇总",
+  "Close": "关闭",
+  "Plate Forward · Waste less food at home": "Plate Forward · 减少家庭食物浪费",
+  "Track the food you throw away and find one habit to change. A SOIL SCI 101 Group 20 project.": "记录你丢掉的食物，找一个可以改变的习惯。土壤科学 101 第 20 组课程项目。"
+};
+const languageKey = "plate-forward.language.v1";
+let language = "en";
+try {
+  if (localStorage.getItem(languageKey) === "zh-CN") language = "zh-CN";
+} catch {
+  // The current page can still switch languages when storage is blocked.
+}
+const t = (english, chinese) => language === "zh-CN" ? chinese : english;
+const localizedText = [];
+const localizedAttributes = [];
+const liveMessages = new Map();
+
+// Options with text-based values must keep the same saved values in both languages.
+for (const option of document.querySelectorAll("#feedback-form option:not([value])")) {
+  option.value = option.textContent.trim();
+}
+const visibleText = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+  acceptNode(node) {
+    const english = node.nodeValue.trim();
+    return Object.hasOwn(translations, english) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+  }
+});
+while (visibleText.nextNode()) {
+  const node = visibleText.currentNode;
+  localizedText.push([node, node.nodeValue, node.nodeValue.trim()]);
+}
+for (const node of document.querySelectorAll("[aria-label], [alt], [placeholder]")) {
+  for (const attribute of ["aria-label", "alt", "placeholder"]) {
+    const english = node.getAttribute(attribute);
+    if (Object.hasOwn(translations, english)) localizedAttributes.push([node, attribute, english]);
+  }
+}
+const pageTitle = document.title;
+const pageDescription = document.querySelector('meta[name="description"]');
+const englishDescription = pageDescription.content;
+
+function setMessage(node, english, chinese) {
+  liveMessages.set(node, [english, chinese]);
+  node.textContent = t(english, chinese);
+}
+
+function updateLanguage() {
+  document.documentElement.lang = language;
+  document.title = t(pageTitle, translations[pageTitle]);
+  pageDescription.content = t(englishDescription, translations[englishDescription]);
+  for (const [node, value, english] of localizedText) {
+    node.nodeValue = t(value, value.replace(english, translations[english]));
+  }
+  for (const [node, attribute, english] of localizedAttributes) {
+    node.setAttribute(attribute, t(english, translations[english]));
+  }
+  for (const [node, [english, chinese]] of liveMessages) {
+    if (node.isConnected) node.textContent = t(english, chinese);
+    else liveMessages.delete(node);
+  }
+  for (const option of month.options) {
+    option.textContent = monthNameFormatter[language].format(new Date("2000-" + option.value + "-01T12:00:00Z"));
+  }
+  for (const button of document.querySelectorAll("#language-toggle button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.language === language));
+  }
+}
+
 const storageKey = "plate-forward.entries.v1";
 const units = { g: 1, oz: 28.349523125, lb: 453.59237 };
 const reasons = Object.fromEntries(
   Array.from(document.querySelectorAll("#waste-tips [data-reason]"), (item) => [
     item.dataset.reason,
-    [item.querySelector("dt").textContent, item.querySelector("dd").textContent]
+    [item.querySelector("dt"), item.querySelector("dd")]
   ])
 );
 
@@ -481,6 +742,8 @@ const date = el("date");
 const reason = el("reason");
 const note = el("note");
 const month = el("month");
+const monthYear = el("month-year");
+let lastMonthYear;
 const period = el("summary-period");
 const weekDate = el("week-date");
 const log = el("entries");
@@ -516,8 +779,8 @@ let showDemo = false;
 
 function updateStorageMessage() {
   storageMessage.textContent = storageAvailable
-    ? "Entries are saved in this browser."
-    : "Browser storage is unavailable. Entries last until this page closes or reloads.";
+    ? t("Entries are saved in this browser.", "记录保存在当前浏览器中。")
+    : t("Browser storage is unavailable. Entries last until this page closes or reloads.", "浏览器存储不可用。记录只保留到页面关闭或重新加载。");
 }
 
 function saveRecords() {
@@ -533,9 +796,12 @@ function saveRecords() {
 const now = localDate();
 date.value = now;
 date.max = now;
-month.value = now.slice(0, 7);
+for (let index = 1; index <= 12; index += 1) {
+  const value = String(index).padStart(2, "0");
+  month.add(new Option("", value));
+}
+setMonth(now.slice(0, 7));
 weekDate.value = now;
-updateStorageMessage();
 
 const examples = [
   { id: "example-1", food: "Strawberries", amount: 150, unit: "g", date: "2026-11-03", reason: "forgot", note: "Left behind other containers." },
@@ -543,12 +809,37 @@ const examples = [
   { id: "example-3", food: "Cooked rice", amount: 5, unit: "oz", date: "2026-11-11", reason: "cooked", note: "Made more than I needed." }
 ];
 
-const monthFormatter = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-const dateFormatter = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const languageLocales = { en: "en-US", "zh-CN": "zh-CN" };
+function dateFormatters(options) {
+  return Object.fromEntries(Object.entries(languageLocales).map(([key, locale]) => [
+    key, new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" })
+  ]));
+}
+const monthFormatter = dateFormatters({ month: "long", year: "numeric" });
+const monthNameFormatter = dateFormatters({ month: "long" });
+const dateFormatter = dateFormatters({ month: "short", day: "numeric" });
+const weekFormatter = dateFormatters({ month: "short", day: "numeric", year: "numeric" });
 const quantityFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const translatedUnits = { g: "克", oz: "盎司", lb: "磅" };
+const translatedExamples = {
+  "example-1": ["草莓", "被其他容器挡住了。"],
+  "example-2": ["菠菜", "忘了还有第二袋。"],
+  "example-3": ["熟米饭", "做得比需要的多。"]
+};
+
+function setMonth(value) {
+  const [year, monthNumber] = value.split("-");
+  monthYear.value = year;
+  lastMonthYear = year;
+  month.value = monthNumber;
+}
+
+function selectedMonth() {
+  return lastMonthYear + "-" + month.value;
+}
 
 function formatMonth(value) {
-  return monthFormatter.format(new Date(value + "-01T12:00:00Z"));
+  return monthFormatter[language].format(new Date(value + "-01T12:00:00Z"));
 }
 
 function weekRange() {
@@ -561,15 +852,18 @@ function weekRange() {
 
 function periodLabel() {
   if (showDemo) return formatMonth("2026-11");
-  if (period.value === "month") return formatMonth(month.value);
+  if (period.value === "month") return formatMonth(selectedMonth());
   const { start, end } = weekRange();
-  return dateFormatter.format(start) + " - " + dateFormatter.format(end) + ", " + end.getUTCFullYear();
+  return t(
+    dateFormatter.en.format(start) + " - " + dateFormatter.en.format(end) + ", " + end.getUTCFullYear(),
+    weekFormatter["zh-CN"].formatRange(start, end)
+  );
 }
 
 function weightLabel(grams) {
   return grams >= 1000
-    ? quantityFormatter.format(grams / 1000) + " kg"
-    : quantityFormatter.format(grams) + " g";
+    ? quantityFormatter.format(grams / 1000) + t(" kg", " 千克")
+    : quantityFormatter.format(grams) + t(" g", " 克");
 }
 
 function currentEntries() {
@@ -582,7 +876,7 @@ function currentEntries() {
     const lastDay = end.toISOString().slice(0, 10);
     visible = records.filter((entry) => entry.date >= firstDay && entry.date <= lastDay);
   } else {
-    visible = records.filter((entry) => entry.date.startsWith(month.value));
+    visible = records.filter((entry) => entry.date.startsWith(selectedMonth()));
   }
   return visible.sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -617,14 +911,15 @@ function rowButton(label, entry, callback) {
 function entryRow(entry) {
   const row = make("li");
   const description = make("div");
-  const day = dateFormatter.format(new Date(entry.date + "T12:00:00Z"));
-  description.append(make("p", "item-name", entry.food));
-  description.append(make("p", "item-detail", day + " · " + reasons[entry.reason][0]));
-  if (entry.note) description.append(make("p", "item-detail", entry.note));
-  row.append(description, make("p", "item-weight", quantityFormatter.format(entry.amount) + " " + entry.unit));
+  const day = dateFormatter[language].format(new Date(entry.date + "T12:00:00Z"));
+  const [name, entryNote] = showDemo && language === "zh-CN" ? translatedExamples[entry.id] : [entry.food, entry.note];
+  description.append(make("p", "item-name", name));
+  description.append(make("p", "item-detail", day + " · " + reasons[entry.reason][0].textContent));
+  if (entryNote) description.append(make("p", "item-detail", entryNote));
+  row.append(description, make("p", "item-weight", quantityFormatter.format(entry.amount) + " " + t(entry.unit, translatedUnits[entry.unit])));
   if (!showDemo) {
     const actions = make("div", "item-actions");
-    actions.append(rowButton("Edit", entry, () => startEdit(entry)), rowButton("Remove", entry, () => removeEntry(entry)));
+    actions.append(rowButton(t("Edit", "编辑"), entry, () => startEdit(entry)), rowButton(t("Remove", "移除"), entry, () => removeEntry(entry)));
     row.append(actions);
   }
   return row;
@@ -637,32 +932,34 @@ function render() {
 
   el("total").textContent = weightLabel(totalGrams);
   el("entry-count").textContent = entries.length;
-  el("month-title").textContent = showDemo ? "Example month" : (viewingWeek ? "Your week" : "Your month");
+  el("month-title").textContent = showDemo ? t("Example month", "示例月份")
+    : viewingWeek ? t("Your week", "你的周汇总") : t("Your month", "你的月度汇总");
   el("period-controls").hidden = showDemo;
   el("month-picker").hidden = viewingWeek;
   el("week-picker").hidden = !viewingWeek;
   el("demo-note").hidden = !showDemo;
-  demoButton.textContent = showDemo ? "Back to my log" : "Show example";
-  el("log-title").textContent = showDemo ? "Example entries" : "Entries";
+  demoButton.textContent = showDemo ? t("Back to my log", "返回我的记录") : t("Show example", "查看示例");
+  el("log-title").textContent = showDemo ? t("Example entries", "示例记录") : t("Entries", "记录");
   el("log-month").textContent = periodLabel();
   el("empty-log").hidden = entries.length > 0;
-  el("show-summary").textContent = viewingWeek ? "Share week summary" : "Share month summary";
-  el("share-title").textContent = viewingWeek ? "Share a weekly summary" : "Share a monthly summary";
+  el("show-summary").textContent = viewingWeek ? t("Share week summary", "分享周汇总") : t("Share month summary", "分享月度汇总");
+  el("share-title").textContent = viewingWeek ? t("Share a weekly summary", "分享周汇总") : t("Share a monthly summary", "分享月度汇总");
   el("show-summary").disabled = entries.length === 0;
 
   el("insight-text").textContent = entries.length
-    ? (tied ? "Several reasons are tied for most entries." : "Ranked by number of entries.")
-    : "Add an entry to see a pattern, or try the example month.";
+    ? (tied ? t("Several reasons are tied for most entries.", "有多个浪费原因并列第一。") : t("Ranked by number of entries.", "按记录次数排序。"))
+    : t("Add an entry to see a pattern, or try the example month.", "添加一条记录来了解浪费原因，或试用示例月份。");
   const suggestion = el("habit-suggestion");
   suggestion.hidden = ranking.length === 0;
   suggestion.textContent = ranking.length
-    ? (tied ? "One habit to try. " : "Try this next. ") + reasons[ranking[0][0]][1]
+    ? (tied ? t("One habit to try. ", "可以试试这个习惯：") : t("Try this next. ", "下一步建议：")) + reasons[ranking[0][0]][1].textContent
     : "";
 
   const chart = ranking.map(([key, count]) => {
     const item = make("li");
     const line = make("div", "reason-line");
-    line.append(make("span", "", reasons[key][0]), make("span", "", count + (count === 1 ? " entry" : " entries")));
+    const countText = t(count + (count === 1 ? " entry" : " entries"), count + " 条");
+    line.append(make("span", "", reasons[key][0].textContent), make("span", "", countText));
     const bar = make("div", "bar");
     bar.setAttribute("aria-hidden", "true");
     const fill = make("span");
@@ -679,9 +976,13 @@ function resetForm() {
   form.reset();
   date.value = localDate();
   editingId = null;
-  el("form-title").textContent = "Add an entry";
-  el("save-entry").textContent = "Add to log";
-  el("cancel-edit").hidden = true;
+  renderFormMode();
+}
+
+function renderFormMode() {
+  el("form-title").textContent = editingId ? t("Edit entry", "编辑记录") : t("Add an entry", "添加记录");
+  el("save-entry").textContent = editingId ? t("Save changes", "保存更改") : t("Add to log", "保存记录");
+  el("cancel-edit").hidden = !editingId;
 }
 
 function startEdit(entry) {
@@ -692,9 +993,8 @@ function startEdit(entry) {
   date.value = entry.date;
   reason.value = entry.reason;
   note.value = entry.note;
-  el("form-title").textContent = "Edit entry";
-  el("save-entry").textContent = "Save changes";
-  el("cancel-edit").hidden = false;
+  renderFormMode();
+  liveMessages.delete(status);
   status.textContent = "";
   food.focus();
 }
@@ -704,15 +1004,19 @@ function removeEntry(entry) {
   if (editingId === entry.id) resetForm();
   saveRecords();
   render();
-  const undo = rowButton("Undo", entry, () => {
+  const undo = rowButton(t("Undo", "撤销"), entry, () => {
     records.push(entry);
-    month.value = entry.date.slice(0, 7);
+    setMonth(entry.date.slice(0, 7));
     weekDate.value = entry.date;
     saveRecords();
     render();
-    status.textContent = "Entry restored.";
+    setMessage(status, "Entry restored.", "已恢复记录。");
   });
-  status.replaceChildren(document.createTextNode("Entry removed. "), undo);
+  const removedMessage = make("span");
+  liveMessages.delete(status);
+  setMessage(removedMessage, "Entry removed. ", "已移除记录。");
+  status.replaceChildren(removedMessage, undo);
+  undo.dataset.undoEntry = entry.food;
   undo.focus();
 }
 
@@ -721,7 +1025,7 @@ form.addEventListener("submit", (event) => {
   const newId = editingId || (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
   const entry = { id: newId, food: food.value.trim(), amount: Number(amount.value), unit: unit.value, date: date.value, reason: reason.value, note: note.value.trim() };
   if (!entry.food) {
-    status.textContent = "Enter the name of the food.";
+    setMessage(status, "Enter the name of the food.", "请输入食物名称。");
     food.focus();
     return;
   }
@@ -729,22 +1033,27 @@ form.addEventListener("submit", (event) => {
   const wasEditing = Boolean(editingId);
   records = wasEditing ? records.map((record) => record.id === editingId ? entry : record) : [...records, entry];
   saveRecords();
-  month.value = entry.date.slice(0, 7);
+  setMonth(entry.date.slice(0, 7));
   weekDate.value = entry.date;
   showDemo = false;
   resetForm();
   render();
-  status.textContent = wasEditing ? "Changes saved." : "Entry added.";
+  if (wasEditing) setMessage(status, "Changes saved.", "已保存更改。");
+  else setMessage(status, "Entry added.", "已添加记录。");
   food.focus({ preventScroll: true });
 });
 
 el("cancel-edit").addEventListener("click", () => {
   resetForm();
-  status.textContent = "Edit canceled.";
+  setMessage(status, "Edit canceled.", "已取消编辑。");
   food.focus({ preventScroll: true });
 });
-month.addEventListener("change", () => {
-  if (!month.value) month.value = localDate().slice(0, 7);
+month.addEventListener("change", render);
+monthYear.addEventListener("change", () => {
+  const year = monthYear.validity.valid && monthYear.value
+    ? String(monthYear.valueAsNumber).padStart(4, "0")
+    : lastMonthYear;
+  setMonth(year + "-" + month.value);
   render();
 });
 weekDate.addEventListener("change", () => {
@@ -765,22 +1074,50 @@ el("show-summary").addEventListener("click", () => {
   const entries = currentEntries();
   const { totalGrams, ranking, tied } = stats(entries);
   const title = periodLabel();
-  const topReason = tied ? "Several reasons tied for most entries." : "Most common reason: " + reasons[ranking[0][0]][0] + ".";
-  shareText.value = "Plate Forward · " + title + (showDemo ? " (example data)" : "") + "\n" +
-    weightLabel(totalGrams) + " of food logged across " + entries.length + (entries.length === 1 ? " entry." : " entries.") + "\n" + topReason;
+  const topReason = tied ? t("Several reasons tied for most entries.", "有多个浪费原因并列第一。")
+    : t("Most common reason: ", "最常见的原因：") + reasons[ranking[0][0]][0].textContent + t(".", "。");
+  const totals = t(
+    weightLabel(totalGrams) + " of food logged across " + entries.length + (entries.length === 1 ? " entry." : " entries."),
+    "共 " + entries.length + " 条记录，合计 " + weightLabel(totalGrams) + "。"
+  );
+  shareText.value = "Plate Forward · " + title + (showDemo ? t(" (example data)", "（示例数据）") : "") + "\n" + totals + "\n" + topReason;
   el("share-status").textContent = "";
   summaryDialog.showModal();
 });
 el("copy-summary").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(shareText.value);
-    el("share-status").textContent = "Summary copied.";
+    el("share-status").textContent = t("Summary copied.", "已复制汇总。");
   } catch {
     shareText.focus();
     shareText.select();
-    el("share-status").textContent = "Text selected. Use your keyboard or device’s Copy command.";
+    el("share-status").textContent = t("Text selected. Use your keyboard or device’s Copy command.", "已选中文字，请使用键盘或设备的复制功能。");
   }
 });
+el("language-toggle").hidden = false;
+for (const button of el("language-toggle").querySelectorAll("button")) {
+  button.addEventListener("click", () => {
+    if (language === button.dataset.language) return;
+    language = button.dataset.language;
+    try {
+      localStorage.setItem(languageKey, language);
+    } catch {
+      // Keep the choice for this page when storage is blocked.
+    }
+    updateLanguage();
+    updateStorageMessage();
+    renderFormMode();
+    render();
+    const undo = status.querySelector("[data-undo-entry]");
+    if (undo) {
+      undo.textContent = t("Undo", "撤销");
+      undo.setAttribute("aria-label", undo.textContent + " " + undo.dataset.undoEntry);
+    }
+  });
+}
+updateLanguage();
+updateStorageMessage();
+renderFormMode();
 render();
 </script>
   <script>
@@ -804,7 +1141,7 @@ try {
       isScore(row.helpful));
   }
 } catch {
-  feedbackStatus.textContent = "Saved feedback could not be loaded on this device.";
+  setMessage(feedbackStatus, "Saved feedback could not be loaded on this device.", "无法读取这台设备上保存的反馈。");
 }
 exportFeedback.disabled = feedback.length === 0;
 
@@ -824,12 +1161,12 @@ feedbackForm.addEventListener("submit", (event) => {
   try {
     localStorage.setItem(feedbackKey, JSON.stringify(next));
   } catch {
-    feedbackStatus.textContent = "Feedback could not be saved on this device.";
+    setMessage(feedbackStatus, "Feedback could not be saved on this device.", "无法在这台设备上保存反馈。");
     return;
   }
   feedback = next;
   feedbackForm.reset();
-  feedbackStatus.textContent = "Thanks. Your feedback was saved on this device.";
+  setMessage(feedbackStatus, "Thanks. Your feedback was saved on this device.", "谢谢。反馈已保存在这台设备上。");
   exportFeedback.disabled = false;
 });
 
