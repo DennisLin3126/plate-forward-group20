@@ -172,6 +172,29 @@ dialog textarea { resize: vertical; }
 
 #recipes, #tips { padding-bottom: clamp(2rem, 4vw, 3.5rem); }
 #tips, #resources { padding-top: clamp(1.5rem, 3vw, 2.75rem); }
+.learn-story { max-width: 72ch; margin-bottom: 1.75rem; }
+.learn-story p, .learn-impacts details > p { color: var(--muted); }
+.learn-story h3, .learn-subheading, .learn-grid h4 { font: 400 1.55rem/1.15 var(--serif); letter-spacing: -.02em; }
+.learn-story h3 { margin-bottom: .55rem; }
+.learn-subheading { margin: 1.75rem 0 .95rem; }
+.learn-grid h4 { font-size: 1.25rem; }
+.learn-source { display: flex; flex-wrap: wrap; gap: .25rem 1.15rem; margin-top: .65rem; }
+.learn-source a, .learn-next { color: #304c35; font-weight: 700; font-size: .85rem; }
+.learn-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.learn-fact { display: flex; flex-direction: column; gap: .45rem; min-width: 0; padding: 1rem; border: 1px solid #c6cfad; border-radius: 12px; background: var(--surface); }
+.learn-fact dt { font: 400 clamp(1.45rem, 3vw, 2.2rem)/1.12 var(--serif); color: #2d4b34; }
+.learn-fact dd { margin: 0; color: var(--muted); font-size: .9rem; }
+.learn-fact dd:last-child { margin-top: auto; }
+.learn-fact a { color: #304c35; font-size: .8rem; font-weight: 700; }
+.learn-impacts { border-top: 1px solid #aeb8a0; }
+.learn-impacts details { border-bottom: 1px solid #aeb8a0; padding: .7rem 0; }
+.learn-impacts summary { min-height: 44px; font-weight: 700; padding: .55rem 0; }
+.learn-impacts details > p { max-width: 77ch; margin: .4rem 0; }
+.learn-next { display: inline-flex; align-items: center; min-height: 44px; margin-top: .55rem; }
+@media (max-width: 850px) { .learn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 550px) { .learn-fact { padding: .8rem; } }
+@media (max-width: 365px) { .learn-facts { grid-template-columns: minmax(0, 1fr); } }
+
 .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .recipe-links { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .6rem; }
 .recipe-links a { display: inline-flex; align-items: center; min-height: 44px; color: #304c35; font-size: .85rem; font-weight: 700; }
@@ -293,17 +316,41 @@ dialog textarea { resize: vertical; }
       <div class="wrap">
         <div class="section-heading">
           <div><p class="eyebrow">WHY IT MATTERS</p><h2 id="learn-title">Food carries a footprint.</h2></div>
-          <p>Growing and moving food takes land, water, and energy. When uneaten food goes to a landfill, it can also generate methane.</p>
+          <p>Food takes land, water, and energy to grow, move, and store. Those resources go to waste when the food goes uneaten.</p>
         </div>
+
+        <div class="learn-story">
+          <h3>A carton of strawberries</h3>
+          <p>You buy strawberries for smoothies and yogurt. A busy week brings takeout and frozen dinners, and the berries get pushed to the back of the fridge. By the time you spot them again, they have gone moldy. Small choices like these add up across millions of kitchens.</p>
+        </div>
+
+        <h3 class="learn-subheading">Food loss and food waste</h3>
+        <div class="learn-grid">
+          <article><h4>Food loss happens before retail</h4><p>Food can be lost between harvest and the store. Breakdowns in storage, refrigeration, and transportation can increase those losses.</p></article>
+          <article><h4>Food waste happens at retail and during consumption</h4><p>Food meant for people to eat may be discarded at stores, restaurants, or in our kitchens. Plate Forward focuses on what households can change in how they shop, store, and cook.</p></article>
+        </div>
+        <p class="learn-source"><a href="https://wfpusa.org/news/food-loss-vs-food-waste-primer/">World Food Program USA on food loss and waste</a></p>
+
+        <h3 class="learn-subheading">U.S. food waste in numbers</h3>
+        <dl class="learn-facts">
+          <div class="learn-fact"><dt>Up to 40%</dt><dd>of U.S. food went uneaten, according to a 2012 estimate.</dd><dd><a href="https://www.nrdc.org/sites/default/files/wasted-food-IP.pdf">NRDC report, 2012</a></dd></div>
+          <div class="learn-fact"><dt>3 billion lb</dt><dd>of food U.S. consumers discard per year because of date-label confusion, ReFED estimates.</dd><dd><a href="https://refed.org/downloads/consumer-perceptions-of-food-date-labels-2025-national-survey-policy-brief.pdf">ReFED date-label survey, 2025</a></dd></div>
+          <div class="learn-fact"><dt>Nearly 85%</dt><dd>of U.S. surplus food became waste in 2024. Less than 3% was donated.</dd><dd><a href="https://refed.org/downloads/food-waste-in-the-united-states-2025.pdf">ReFED fact sheet, 2024 data</a></dd></div>
+          <div class="learn-fact"><dt>18.3 million</dt><dd>U.S. households experienced food insecurity at some point in 2024.</dd><dd><a href="https://www.ers.usda.gov/publications/113622">USDA food security report</a></dd></div>
+        </dl>
+
+        <h3 class="learn-subheading">What food waste affects</h3>
         <aside class="impact" aria-label="Food waste and landfill methane">
           <strong>58%</strong>
           <div><p>The EPA estimates that food waste accounted for 58% of the methane released into the air from U.S. municipal solid waste landfills in 2020.</p>
-          <a href="https://www.epa.gov/system/files/documents/2023-10/food-waste-landfill-methane-10-8-23-final_508-compliant.pdf">Read the EPA methane study <span aria-hidden="true">↗</span></a></div>
+          <a href="https://www.epa.gov/system/files/documents/2023-10/food-waste-landfill-methane-10-8-23-final_508-compliant.pdf">EPA landfill methane study</a></div>
         </aside>
-        <div class="learn-grid">
-          <article><h3>Loss and waste happen at different points</h3><p>Food loss often happens during production, storage, or transport. Food waste at the retail and household stages includes groceries and meals that go uneaten. Your log focuses on what you can change at home.</p><a href="https://www.epa.gov/land-research/farm-kitchen-environmental-impacts-us-food-waste">Read the EPA research <span aria-hidden="true">↗</span></a></article>
-          <article><h3>Prevent waste first</h3><p>Plan meals around what you have, then freeze or use food in time. Donate eligible surplus food where accepted. Check local composting rules for scraps.</p><a href="https://www.epa.gov/sustainable-management-food/wasted-food-scale">Explore the EPA Wasted Food Scale <span aria-hidden="true">↗</span></a></article>
+        <div class="learn-impacts">
+          <details><summary>Environmental impact</summary><p>Wasted food also wastes the water, energy, land, and fertilizer used to produce it. A 2012 NRDC report attributed about half of U.S. land and 80% of U.S. freshwater consumption to the food system as a whole. Preventing waste can reduce the resources needed to replace uneaten food and keep more food out of landfills.</p><p class="learn-source"><a href="https://www.nrdc.org/sites/default/files/wasted-food-IP.pdf">NRDC report</a> <a href="https://www.epa.gov/land-research/farm-kitchen-environmental-impacts-us-food-waste">EPA environmental impact report</a></p></details>
+          <details><summary>Food access and nutrition</summary><p>Food insecurity means a household has difficulty getting enough food because it lacks money or other resources. Discarded food also means losing calories and nutrient-rich foods such as fruits and vegetables. Using what you already bought can stretch your grocery budget. Food banks and food recovery programs connect safe, edible surplus with people who need it.</p><p class="learn-source"><a href="https://www.ers.usda.gov/publications/113622">USDA food security report</a> <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0195405">Study on food waste and diet quality</a> <a href="#resources">Local donation resources</a></p></details>
+          <details><summary>Business and policy</summary><p>In 2015, USDA and EPA announced a goal to halve U.S. food loss and waste by 2030. Businesses in the 2030 Champions program commit to halving food loss and waste in their own U.S. operations. States also use policies such as donation tax incentives or limits on disposing of commercial food waste.</p><p class="learn-source"><a href="https://www.epa.gov/sustainable-management-food/united-states-food-loss-and-waste-2030-champions">EPA and USDA Champions program</a> <a href="https://www.ncsl.org/environment-and-natural-resources/fighting-food-waste">State food waste policies</a></p></details>
         </div>
+        <a class="learn-next" href="#tips">Find a food-saving habit to try</a>
       </div>
     </section>
 
@@ -320,7 +367,7 @@ dialog textarea { resize: vertical; }
         </article>
       </div>
       <div class="recipe-links">
-          <a href="https://www.myplate.gov/sites/default/files/2024-08/MyPlate-Planning-For-Savings-Leftover-Edition.pdf">See MyPlate leftover ideas <span aria-hidden="true">↗</span></a>
+          <a href="https://www.epa.gov/recycle/preventing-wasted-food-home#cooking">Explore EPA leftover cooking ideas <span aria-hidden="true">↗</span></a>
           <a href="https://www.supercook.com/">SuperCook recipe finder</a>
       </div>
     </section>
